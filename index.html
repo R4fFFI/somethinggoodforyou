@@ -29,6 +29,8 @@ flowers:"data:image/webp;base64,UklGRoRXAQBXRUJQVlA4WAoAAAAQAAAAMAIA4wIAQUxQSPVG
 const CONFIG = {
   name: "Syakilla Syafa Azzahra",
   age: "20",
+  music: "soft-lany.mp3",            // file lagu (taruh di folder yang sama dengan HTML). Kosongkan "" kalau tanpa musik
+  musicVolume: 0.8,                  // 0 - 1
   openText: "Ketuk amplopnya untuk membuka",   // teks di layar amplop
   tagline: "Syakilla and Sulthon love digital book, made with love, special for you.",
   caption: "My Favorite Person!",
@@ -45,8 +47,8 @@ const CONFIG = {
     cat:        ASSETS.girl,      // slide 1: foto bulat di samping "Happy"
     baby:       ASSETS.baby,      // slide umur: foto cutout (PNG/WebP transparan paling bagus)
     polaroid:   ASSETS.polaroid,  // slide surat: foto polaroid berdua
-    pinFrom:    ASSETS.girl,       // slide peta: foto di pin kota asal (Singaparna = cewek)
-    pinTo:      ASSETS.boy,      // slide peta: foto di pin kota tujuan (Tasikmalaya = cowok)
+    pinFrom:    ASSETS.boy,        // slide peta: foto di pin kota asal (Singaparna = cowok)
+    pinTo:      ASSETS.girl,       // slide peta: foto di pin kota tujuan (Tasikmalaya = cewek)
     strip:      [ASSETS.s1,ASSETS.s2,ASSETS.s3,ASSETS.s4],  // slide I Love You: 4 foto film strip
     stripClip:  ASSETS.clip,      // slide I Love You: polaroid yang dijepit
     flowers:    ASSETS.flowers    // slide bunga (cutout transparan)
@@ -142,6 +144,7 @@ html{-webkit-text-size-adjust:100%}html,body{height:100%;-webkit-user-select:non
 .strip img{flex:1;min-width:0;height:100%;border-radius:4px}
 .pol{position:absolute;background:#fff;padding:6px 6px 20px;box-shadow:0 6px 18px #0006}
 .pol img{width:100%;height:100%}
+.mu{position:absolute;left:16px;bottom:34px;width:42px;height:42px;border-radius:50%;border:0;background:var(--m);color:#fff;font-size:18px;z-index:20;opacity:0;pointer-events:none;transition:opacity .6s;cursor:pointer}.mu.show{opacity:.9;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -165,7 +168,7 @@ const slides=[
  <div class="sc" style="position:absolute;top:210px;width:100%;text-align:center;font-size:50px">${cap('For')} ${cap('You')}</div>
  <div class="ew" id="ew"><div class="eb"></div><div class="lt">♡</div><div class="pk"></div><div class="fp"></div><div class="sl">♥</div></div>
  <div class="hintx" id="hx">${C.openText}</div>`,
- init(el,go){const w=el.querySelector('#ew');w.onclick=()=>{if(w.classList.contains('open'))return;w.classList.add('open');el.querySelector('#hx').style.opacity=0;setTimeout(()=>w.classList.add('go'),1500);setTimeout(go,2200)}}},
+ init(el,go){const w=el.querySelector('#ew');w.onclick=()=>{startMusic();if(w.classList.contains('open'))return;w.classList.add('open');el.querySelector('#hx').style.opacity=0;setTimeout(()=>w.classList.add('go'),1500);setTimeout(go,2200)}}},
 /* 1. Happy Birthday */
 {next:true,html:`
  <div class="sc" style="position:absolute;left:38px;top:236px;font-size:72px">${capT('Happy')}</div>
@@ -244,6 +247,12 @@ const slides=[
 
 /* ------------ ENGINE ------------ */
 const st=document.getElementById('stage');let tk=0;
+const bgm=new Audio();bgm.loop=true;bgm.volume=0;let bgmOn=false,bgmMuted=false;
+const mu=document.createElement('button');mu.className='mu';mu.textContent='🔊';st.appendChild(mu);
+mu.onclick=e=>{e.stopPropagation();bgmMuted=!bgmMuted;bgm.muted=bgmMuted;mu.textContent=bgmMuted?'🔇':'🔊'};
+function startMusic(){if(bgmOn||!C.music)return;bgmOn=true;bgm.src=C.music;
+  bgm.play().then(()=>{mu.classList.add('show');let v=0;const t=setInterval(()=>{v=Math.min(C.musicVolume,v+.04);bgm.volume=v;if(v>=C.musicVolume)clearInterval(t)},120)}).catch(()=>{bgmOn=false})}
+addEventListener('pointerdown',startMusic,{once:true});
 const els=slides.map((s,i)=>{const d=document.createElement('div');d.className='s';d.innerHTML=s.html;
   if(s.next){const b=document.createElement('button');b.className='next';b.textContent='Next';b.onclick=()=>show(i+1);d.appendChild(b)}
   st.appendChild(d);if(s.init)s.init(d,()=>show(i+1));return d});
